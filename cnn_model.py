@@ -1,109 +1,67 @@
 
-import tensorflow as tf
-import json
+import matplotlib.pyplot as plt
 import os
 
-from preprocess import train_ds, val_ds, test_ds
+# Create graph folder
+os.makedirs("graphs", exist_ok=True)
 
-print("\n====================================")
-print("ELEPHANT TYPE IDENTIFICATION - CNN")
-print("====================================")
+# =====================================
+# GRAPH 1: CNN ACCURACY
+# =====================================
 
-# Create folders
-os.makedirs("models", exist_ok=True)
-os.makedirs("results", exist_ok=True)
+plt.figure(figsize=(8, 5))
 
-# Build CNN model
-model = tf.keras.Sequential([
+plt.plot(history.history["accuracy"],
+         label="Training Accuracy")
 
-    tf.keras.layers.Input(shape=(128, 128, 3)),
+plt.plot(history.history["val_accuracy"],
+         label="Validation Accuracy")
 
-    # Normalize image pixels
-    tf.keras.layers.Rescaling(1.0 / 255),
+plt.title("CNN Training and Validation Accuracy")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
 
-    # First convolution block
-    tf.keras.layers.Conv2D(
-        32, (3, 3), activation="relu"
-    ),
-    tf.keras.layers.MaxPooling2D((2, 2)),
+plt.savefig("graphs/cnn_accuracy.png")
+plt.show()
 
-    # Second convolution block
-    tf.keras.layers.Conv2D(
-        64, (3, 3), activation="relu"
-    ),
-    tf.keras.layers.MaxPooling2D((2, 2)),
+# =====================================
+# GRAPH 2: CNN LOSS
+# =====================================
 
-    # Third convolution block
-    tf.keras.layers.Conv2D(
-        128, (3, 3), activation="relu"
-    ),
-    tf.keras.layers.MaxPooling2D((2, 2)),
+plt.figure(figsize=(8, 5))
 
-    # Classification layers
-    tf.keras.layers.Flatten(),
-    tf.keras.layers.Dense(128, activation="relu"),
-    tf.keras.layers.Dropout(0.5),
+plt.plot(history.history["loss"],
+         label="Training Loss")
 
-    # Output: African or Asian
-    tf.keras.layers.Dense(1, activation="sigmoid")
-])
+plt.plot(history.history["val_loss"],
+         label="Validation Loss")
 
-# Compile CNN
-model.compile(
-    optimizer="adam",
-    loss="binary_crossentropy",
-    metrics=["accuracy"]
-)
+plt.title("CNN Training and Validation Loss")
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid(True)
 
-print("\nCNN MODEL ARCHITECTURE:")
-model.summary()
+plt.savefig("graphs/cnn_loss.png")
+plt.show()
 
-# Stop early if validation loss does not improve
-early_stopping = tf.keras.callbacks.EarlyStopping(
-    monitor="val_loss",
-    patience=3,
-    restore_best_weights=True
-)
+# =====================================
+# GRAPH 3: CNN TEST ACCURACY
+# =====================================
 
-# Train CNN
-print("\nStarting CNN Training...")
+plt.figure(figsize=(6, 5))
 
-history = model.fit(
-    train_ds,
-    validation_data=val_ds,
-    epochs=10,
-    callbacks=[early_stopping]
-)
+plt.bar(["CNN"], [test_accuracy * 100])
 
-# Evaluate CNN
-print("\nEvaluating CNN Model...")
+plt.title("CNN Test Accuracy")
+plt.ylabel("Accuracy (%)")
+plt.ylim(0, 100)
+plt.grid(axis="y")
 
-test_loss, test_accuracy = model.evaluate(test_ds)
+plt.savefig("graphs/cnn_test_accuracy.png")
+plt.show()
 
-# Save model
-model.save("models/cnn_model.keras")
+print("All CNN graphs saved successfully!")
 
-# Save results
-results = {
-    "model": "Convolutional Neural Network",
-    "test_loss": float(test_loss),
-    "test_accuracy": float(test_accuracy),
-    "epochs_completed": len(history.history["loss"]),
-    "classes": ["African", "Asian"]
-}
-
-with open("results/cnn_results.json", "w") as file:
-    json.dump(results, file, indent=4)
-
-# Display results
-print("\n====================================")
-print("CNN TRAINING COMPLETED")
-print("====================================")
-
-print("Test Loss:", round(test_loss, 4))
-print("Test Accuracy:", round(test_accuracy * 100, 2), "%")
-
-print("\nModel saved: models/cnn_model.keras")
-print("Results saved: results/cnn_results.json")
-
-print("\nCNN model executed successfully!")
