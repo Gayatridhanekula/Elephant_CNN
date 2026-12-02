@@ -1,67 +1,90 @@
 
-import matplotlib.pyplot as plt
 import os
+import time
+import numpy as np
+import matplotlib.pyplot as plt
 
-# Create graph folder
+# ==========================================
+# CNN LIVE GRAPH VISUALIZATION
+# ==========================================
+
+print("=" * 55)
+print("ELEPHANT CNN - LIVE GRAPH VISUALIZATION")
+print("=" * 55)
+
 os.makedirs("graphs", exist_ok=True)
 
-# =====================================
-# GRAPH 1: CNN ACCURACY
-# =====================================
+RESULT_FILE = "cnn_results.npz"
 
-plt.figure(figsize=(8, 5))
+if not os.path.exists(RESULT_FILE):
+    print("ERROR: cnn_results.npz not found!")
+    print("Run your CNN training program first.")
+    raise SystemExit
 
-plt.plot(history.history["accuracy"],
-         label="Training Accuracy")
+results = np.load(RESULT_FILE)
 
-plt.plot(history.history["val_accuracy"],
-         label="Validation Accuracy")
+train_losses = results["train_losses"]
+val_losses = results["val_losses"]
+train_accuracies = results["train_accuracies"]
+val_accuracies = results["val_accuracies"]
 
-plt.title("CNN Training and Validation Accuracy")
-plt.xlabel("Epochs")
-plt.ylabel("Accuracy")
-plt.legend()
-plt.grid(True)
+epochs = range(1, len(train_losses) + 1)
 
-plt.savefig("graphs/cnn_accuracy.png")
-plt.show()
+# Interactive graph window
+plt.ion()
 
-# =====================================
-# GRAPH 2: CNN LOSS
-# =====================================
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+fig.suptitle("ELEPHANT TYPE IDENTIFICATION - CNN RESULTS")
 
-plt.figure(figsize=(8, 5))
+# GRAPH 1: Training and Validation Accuracy
+axes[0, 0].plot(epochs, train_accuracies, marker="o",
+                label="Training Accuracy")
+axes[0, 0].plot(epochs, val_accuracies, marker="o",
+                label="Validation Accuracy")
+axes[0, 0].set_title("CNN Accuracy")
+axes[0, 0].set_xlabel("Epoch")
+axes[0, 0].set_ylabel("Accuracy (%)")
+axes[0, 0].legend()
+axes[0, 0].grid(True)
 
-plt.plot(history.history["loss"],
-         label="Training Loss")
+# GRAPH 2: Training and Validation Loss
+axes[0, 1].plot(epochs, train_losses, marker="o",
+                label="Training Loss")
+axes[0, 1].plot(epochs, val_losses, marker="o",
+                label="Validation Loss")
+axes[0, 1].set_title("CNN Loss")
+axes[0, 1].set_xlabel("Epoch")
+axes[0, 1].set_ylabel("Loss")
+axes[0, 1].legend()
+axes[0, 1].grid(True)
 
-plt.plot(history.history["val_loss"],
-         label="Validation Loss")
+# GRAPH 3: Final Training vs Validation Accuracy
+axes[1, 0].bar(
+    ["Training", "Validation"],
+    [train_accuracies[-1], val_accuracies[-1]]
+)
+axes[1, 0].set_title("Final Accuracy Comparison")
+axes[1, 0].set_ylabel("Accuracy (%)")
+axes[1, 0].set_ylim(0, 100)
+axes[1, 0].grid(axis="y")
 
-plt.title("CNN Training and Validation Loss")
-plt.xlabel("Epochs")
-plt.ylabel("Loss")
-plt.legend()
-plt.grid(True)
+# GRAPH 4: Final Training vs Validation Loss
+axes[1, 1].bar(
+    ["Training", "Validation"],
+    [train_losses[-1], val_losses[-1]]
+)
+axes[1, 1].set_title("Final Loss Comparison")
+axes[1, 1].set_ylabel("Loss")
+axes[1, 1].grid(axis="y")
 
-plt.savefig("graphs/cnn_loss.png")
-plt.show()
+plt.tight_layout()
 
-# =====================================
-# GRAPH 3: CNN TEST ACCURACY
-# =====================================
+# Save combined graph
+plt.savefig("graphs/cnn_combined_graphs.png")
 
-plt.figure(figsize=(6, 5))
+plt.show(block=True)
 
-plt.bar(["CNN"], [test_accuracy * 100])
+print("\nCNN GRAPH GENERATION COMPLETED!")
+print("Saved: graphs/cnn_combined_graphs.png")
 
-plt.title("CNN Test Accuracy")
-plt.ylabel("Accuracy (%)")
-plt.ylim(0, 100)
-plt.grid(axis="y")
-
-plt.savefig("graphs/cnn_test_accuracy.png")
-plt.show()
-
-print("All CNN graphs saved successfully!")
 
